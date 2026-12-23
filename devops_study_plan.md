@@ -5,7 +5,7 @@
 **Workflow per topic:** Watch → Practice commands yourself → Do exercises → Answer interview questions → Build mini-project → Take test → Move on.
 
 **Fixed break:** Nepal trip Oct 9–18, 2026 — no new learning during this window.
-
+ r
 ---
 
 ## ✅ Volume 1 — Linux + Networking (COMPLETE)
