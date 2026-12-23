@@ -1,0 +1,24 @@
+we can make a virtual namespace inisde a kubernates cluster
+there are 4 by default anmespace  we can fetchit by ubectl get namespace-
+1.kube-system- we should not create or modify in kube system
+it contains system processes like master and kubectl processes
+2.kube-public-it contains publicely accessible data.
+it has a configmap which contains cluster info
+3.kube-node-lease- it is heartbeat of nodes
+it determines the availability of the node
+4.default-resources you created are located here
+
+We can create namespace by cmd kubectl create namespace any_name or by defining a config file for it
+
+Uses of namespaces
+
+1.resources grouping
+2.many teams , same app- if same file name has been deployed iwth different config, it overwrites ovefr the other
+3.resource sharing
+4. blue-green deployment - one that is runnign and one that will be in next chng , there is no need for a seperate cluster
+5.access and resource limit on namespace-so that they can work on specific namespace
+
+charcterstics
+1.each ns has its own config map and secret that will refer to db,service can be used and refernced by any no. of ns
+
+kubectl api-resources --namespaced=false-to know which can't be namesapced

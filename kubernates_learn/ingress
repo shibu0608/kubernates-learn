@@ -1,0 +1,2 @@
+ingress is like a in between pathway in which when reqyuts comes from brwsier
+, it reroutest o ingress , and then it to external service and finally to pod.
