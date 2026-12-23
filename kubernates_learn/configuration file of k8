@@ -1,0 +1,37 @@
+each config has 3 parts
+
+1. metadata
+2.speification
+3.status-k8 continuously updates the staus and try to fix it if the desired state is not same of the actual status and it takes the current status from etcd
+config file is generalyy stored with code
+in template contains the metadta of the pod
+
+Labels and selectors
+Label: key/value tag on an object (Pod, Deployment, Service). Does nothing by itself.
+Selector: query that matches labels to pick which objects a resource acts on.
+Service selectors match Pods, not Deployments. Traffic goes to every Ready Pod that matches.
+
+Example:
+Deployment Pod template label (applied to every Pod it creates):
+  labels:
+    app: my-app
+Deployment selector (which Pods its ReplicaSet manages, must match the template labels):
+  selector:
+    matchLabels:
+      app: my-app
+Service selector (which Pods receive traffic):
+  selector:
+    app: my-app- about the name and labels
+
+Ports in Service and Pod
+Pod containerPort: the port the app listens on inside the container (documentation, not a firewall).
+Service port: the port other Pods use to reach the Service (example: DB Service calls nginx Service on port 80).
+Service targetPort: the port on the Pod that traffic is forwarded to (example: 8080).
+
+Example:
+ports:
+- protocol: TCP
+  port: 80
+  targetPort: 8080
+
+Flow: DB Service -> nginx Service:80 -> Pod:8080

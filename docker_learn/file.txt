@@ -1,0 +1,1024 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                         DOCKER COMPLETE GUIDE                                   ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+📦 WHAT IS A CONTAINER?
+═══════════════════════════════════════════════════════════════════════════════
+
+Container = A way to package all necessary dependencies and configurations
+
+BEFORE CONTAINERS:
+  ✗ Installation process differs on each OS environment (Windows, Mac, Linux)
+  ✗ Many setup steps where things can go wrong
+  ✗ Dependency conflicts and version issues
+  ✗ "Works on my machine" problem
+
+AFTER CONTAINERS:
+  ✓ Runs in isolated environment
+  ✓ One command to run entire application
+  ✓ Run same app with different versions on same system
+  ✓ Perfect portability across all systems
+
+═══════════════════════════════════════════════════════════════════════════════
+🖼️  DOCKER IMAGE vs CONTAINER
+═══════════════════════════════════════════════════════════════════════════════
+
+IMAGE:
+  - Blueprint/Template (read-only)
+  - Contains: code, libraries, dependencies, configuration
+  - Stored as layered files
+  - No resource consumption when idle
+  - Reusable
+  - Example: Creating a house blueprint
+docker-compose up --scale app=3
+CONTAINER:
+  - Running instance created from image
+  - Dynamic and temporary by default
+  - Consumes CPU/memory while running
+  - Multiple containers from same image run independently
+  - Example: Houses built from the same blueprint
+
+KEY CONCEPT: One image can create many containers
+  docker run image_name    → Creates NEW container (Instance 1)
+  docker run image_name    → Creates ANOTHER NEW container (Instance 2)
+  docker run image_name    → Creates ANOTHER NEW container (Instance 3)
+
+═══════════════════════════════════════════════════════════════════════════════
+📥 IMAGE COMMANDS (Pull, View, Delete)
+═══════════════════════════════════════════════════════════════════════════════
+
+[PULL/DOWNLOAD]
+  docker pull image-name
+    - Downloads image from Docker Hub (if not already present locally)
+    - Can specify version: docker pull image-name:version-tag
+    - Automatically done when using docker run for first time
+
+[VIEW IMAGES]
+  docker images
+    - Lists all downloaded images on your system
+    - Shows: Repository, Tag (version), Image ID, Size
+    - Example: Shows if you have nginx:latest, node:18, etc.
+
+  docker inspect image-name
+    - Shows detailed information about an image
+
+[DELETE]
+  docker rmi image-id
+    - Remove/delete an image
+    - Must delete all containers using this image first
+    - Frees up disk space
+
+═══════════════════════════════════════════════════════════════════════════════
+▶️  CONTAINER COMMANDS (Create, Start, Stop, Delete)
+═══════════════════════════════════════════════════════════════════════════════
+
+[RUN - CREATE & START NEW CONTAINER]
+  docker run image-name
+    - Creates NEW container from image
+    - Starts the container automatically
+    - Downloads image if not present (automatic pull)
+    - Example: docker run nginx:latest
+    
+  docker run -d image-name
+    - Run in detached mode (background)
+    - Returns container ID
+    - Terminal remains free for other commands
+    
+  docker run --name container-name image-name
+    - Assign custom name to container
+    - Otherwise gets random auto-generated name
+
+[VIEW CONTAINERS]
+  docker ps
+    - Shows all RUNNING containers
+    - Displays: Container ID, Image, Names, Status, Ports
+    
+  docker ps -a
+    - Shows ALL containers (running + stopped)
+    - Shows history of all containers created
+
+[START EXISTING CONTAINER]
+  docker start container-name or container-id
+    - Starts a stopped container (one that was running before)
+    - Does NOT create a new container
+    - Reuses same container with saved state
+    - Example: docker start myapp
+
+  docker restart container-name
+    - Stops and immediately restarts container
+
+[STOP CONTAINER]
+  docker stop container-name or container-id
+    - Gracefully stops running container
+    - Container still exists and can be restarted
+    - Does not delete container
+    
+  docker kill container-name
+    - Force stops container (forceful shutdown)
+    - Use when docker stop doesn't work
+
+[DELETE CONTAINER]
+  docker rm container-id
+    - Removes/deletes a container permanently
+    - Container must be stopped first
+    - Frees up resources
+
+[KEY DIFFERENCE]
+  docker run   = Create NEW container + Start it
+  docker start = Start EXISTING container that was stopped
+
+═══════════════════════════════════════════════════════════════════════════════
+🔗 PORT BINDING (Port Mapping)
+═══════════════════════════════════════════════════════════════════════════════
+
+CONCEPT:
+  - Maps a port on your HOST machine to a port inside CONTAINER
+  - Allows access to container 
+   from outside
+  - Without port binding: Container is completely isolated
+
+SYNTAX:
+  docker run -p HOST_PORT:CONTAINER_PORT image-name
+  
+EXAMPLES:
+  docker run -p 8080:80 nginx:latest
+    - Access nginx at http://localhost:8080
+    - Host port 8080 → Container port 80
+    
+  docker run -p 3306:3306 mysql:8.0
+    - MySQL accessible on localhost:3306
+    
+  docker run -p 5432:5432 postgres:15
+    - PostgreSQL accessible on localhost:5432
+
+MULTIPLE PORT BINDINGS:
+  docker run -p 3306:3306 -p 33060:33060 mysql:8.0
+    - Maps multiple ports simultaneously
+
+RANDOM PORT:
+  docker run -p 80 nginx:latest
+    - Docker assigns random available host port
+    - Check with: docker port container-name
+
+IMPORTANT RULE:
+  ⚠️  Cannot bind same host port to multiple containers
+  ⚠️  Example: Two containers cannot both use port 3306
+
+═══════════════════════════════════════════════════════════════════════════════
+🛠️  TROUBLESHOOTING & DEBUGGING COMMANDS
+═══════════════════════════════════════════════════════════════════════════════
+
+[VIEW LOGS]
+  docker logs container-id
+    - Shows container output/logs
+    - Useful for debugging issues
+    - Example: docker logs mysql-container
+    
+  docker logs -f container-id
+    - Follow logs in real-time (like tail -f)
+    - Shows continuous output
+
+[EXECUTE COMMANDS INSIDE CONTAINER]
+  docker exec -it container-id /bin/bash
+    - Opens interactive bash shell inside running container
+    - Can execute commands inside container
+    - "-it" = interactive + terminal
+    
+  docker exec container-id command
+    - Execute single command inside container
+    - Example: docker exec db-container mysql -u root -p
+
+[INSPECT CONTAINER]
+  docker inspect container-name
+    - Shows detailed container information
+    - Includes: IP address, volumes, environment variables, ports, etc.
+
+[CHECK CONTAINER STATS]
+  docker stats
+    - Real-time container resource usage (CPU, Memory, Network)
+    - Shows running containers performance
+
+[EXIT CONTAINER]
+  exit
+    - Exit from interactive bash session in container
+    - Container continues running in background if started with -d
+
+═══════════════════════════════════════════════════════════════════════════════
+🏗️  BUILDING CUSTOM IMAGES (Dockerfile)
+═══════════════════════════════════════════════════════════════════════════════
+
+DOCKERFILE:
+  - Text file with instructions to build a custom image
+  - Example:
+    FROM node:18
+    COPY . /app
+    WORKDIR /app
+    RUN npm install
+    EXPOSE 3000
+    CMD ["npm", "start"]
+
+[BUILD IMAGE]
+  docker build -t image-name:tag .
+    - Builds image from Dockerfile in current directory
+    - "-t" = tag (name) for image
+    - Example: docker build -t myapp:1.0 .
+
+[TAG IMAGE]
+  docker tag source-image:tag new-name:tag
+    - Rename/retag an image
+    - Useful for versioning and publishing
+
+[PUSH IMAGE]
+  docker push username/image-name:tag
+    - Upload image to Docker Hub
+    - Share image with others
+    - Example: docker push john/financial-app:1.0
+
+═══════════════════════════════════════════════════════════════════════════════
+📚 CONTAINER LAYERS & DATA PERSISTENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+LAYERS:
+  - Docker images are built in layers
+  - Each layer represents a step in Dockerfile
+  - Layers are read-only
+  - When container created: new writable layer added on top
+
+NEW WRITABLE LAYER:
+  - Created when new container is instantiated
+  - Changes inside container go to this layer
+  - Deleted when container is removed
+  - Different containers have separate writable layers
+
+VOLUMES:
+  docker run -v host-path:container-path image-name
+    - Mount directory from host into container
+    - Data persists even if container is deleted
+    - Allows data sharing between host and container
+    - Example: docker run -v /data:/app/data mysql
+
+═══════════════════════════════════════════════════════════════════════════════
+⚙️  ENVIRONMENT VARIABLES & CONFIGURATION
+═══════════════════════════════════════════════════════════════════════════════
+
+PASS ENVIRONMENT VARIABLES:
+  docker run -e VARIABLE_NAME=value image-name
+    - Pass configuration to container at runtime
+    - Example: docker run -e MYSQL_ROOT_PASSWORD=secret mysql:8.0
+    - Multiple: docker run -e VAR1=val1 -e VAR2=val2 image-name
+
+═══════════════════════════════════════════════════════════════════════════════
+🐳 DOCKER vs VIRTUAL MACHINE (VM)
+═══════════════════════════════════════════════════════════════════════════════
+
+VIRTUAL MACHINE (VM):
+  ✗ Includes: Complete separate OS + OS kernel + applications
+  ✗ Size: Large (GBs)
+  ✗ Startup: Slow (minutes)
+  ✗ Resource usage: Heavy (significant CPU/memory overhead)
+  ✗ Isolation: Complete (but heavier)
+
+DOCKER CONTAINER:
+  ✓ Includes: Only application layer + dependencies
+  ✓ Shares: Host OS kernel
+  ✓ Size: Small (MBs)
+  ✓ Startup: Fast (seconds)
+  ✓ Resource usage: Lightweight
+  ✓ Isolation: Process/filesystem level
+
+ARCHITECTURE:
+  VMs:
+    Host OS → Hypervisor → [Full Ubuntu OS + Apps] → [Full Windows OS + Apps]
+    
+  CONTAINERS:
+    Host OS Kernel → [App + libs] + [App + libs] + [App + libs]
+
+KEY DIFFERENCE:
+  - VMs manage entire OS kernel (heavyweight)
+  - Containers only manage application layer (lightweight)
+  - Containers work with Linux-based images
+  - On Windows/Mac: Docker Desktop provides lightweight Linux VM as kernel layer
+  - This is why Docker Desktop is needed on non-Linux systems
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 REAL-WORLD EXAMPLE: Financial Transaction Dashboard
+═══════════════════════════════════════════════════════════════════════════════
+
+PROJECT STRUCTURE:
+  financial-app/
+    ├── backend/           (Spring Boot application)
+    │   └── Dockerfile
+    └── frontend/          (Next.js application)
+        └── Dockerfile
+
+DEVELOPER WORKFLOW:
+  1. Create Dockerfile for backend (with Java, Spring Boot)
+  2. Create Dockerfile for frontend (with Node.js, npm)
+  3. Build images:
+     docker build -t financial-backend:1.0 ./backend
+     docker build -t financial-frontend:1.0 ./frontend
+  4. Push to Docker Hub for sharing
+
+NEWBIE USER WORKFLOW:
+  1. Install Docker (only requirement!)
+  2. Run containers:
+     docker run -d --name backend financial-backend:1.0
+     docker run -d --name frontend financial-frontend:1.0
+  3. Application starts automatically!
+  
+WHAT HAPPENS AUTOMATICALLY:
+  - Docker checks if images exist locally
+  - If not: automatically downloads from Docker Hub
+  - Base images (Java, Node.js) auto-downloaded too
+  - All dependencies included in containers
+  - No manual Java/Node installation needed!
+
+═══════════════════════════════════════════════════════════════════════════════
+✅ QUICK COMMAND REFERENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+IMAGE COMMANDS:
+  docker pull image-name              → Download image
+  docker images                        → List all images
+  docker rmi image-id                 → Delete image
+  docker build -t name:tag .          → Build custom image
+  docker push username/image:tag      → Upload image
+
+CONTAINER COMMANDS:
+  docker run image-name               → Create & start container
+  docker run -d image-name            → Run in background
+  docker ps                            → Show running containers
+  docker ps -a                         → Show all containers
+  docker start container-name         → Start stopped container
+  docker stop container-name          → Stop running container
+  docker rm container-id              → Delete container
+  docker logs container-id            → View container logs
+  docker exec -it container-id bash   → Open shell in container
+
+PORT & CONFIG:
+  docker run -p 8080:80 image         → Map port 8080→80
+  docker run -e VAR=value image       → Set environment variable
+  docker run -v /host:/container image → Mount volume
+
+NETWORK COMMANDS:
+  docker network create name           → Create network
+  docker network ls                    → List all networks
+  docker network inspect name          → View network details
+  docker run --network name container  → Connect container to network
+  docker network connect name container → Add container to network
+  docker network disconnect name cont  → Remove container from network
+
+═══════════════════════════════════════════════════════════════════════════════
+🌐 DOCKER NETWORKS (Container Communication)
+═══════════════════════════════════════════════════════════════════════════════
+
+PURPOSE:
+  - Enable containers to communicate with each other
+  - Provide isolation between groups of containers
+  - Allow service discovery using container names as hostnames
+  - Better security and network management
+
+PROBLEM WITHOUT NETWORKS:
+  docker run mysql:8.0
+  docker run myapp:1.0
+  
+  ✗ myapp container cannot easily reach mysql container
+  ✗ No reliable way to communicate between containers
+  ✗ Must use IP addresses (which change on restart)
+  ✗ Poor isolation and security
+
+SOLUTION WITH NETWORKS:
+  docker network create app-network
+  docker run --network app-network --name db mysql:8.0
+  docker run --network app-network --name api myapp:1.0
+  
+  ✓ api container can reach db using hostname "db"
+  ✓ Containers are isolated from containers on other networks
+  ✓ Container names act as DNS hostnames
+  ✓ Automatic service discovery
+
+═══════════════════════════════════════════════════════════════════════════════
+🛠️  DOCKER NETWORKS - DETAILED COMMANDS
+═══════════════════════════════════════════════════════════════════════════════
+
+[CREATE NETWORK]
+  docker network create network-name
+    - Creates a new bridge network
+    - Containers on this network can communicate
+    - Example: docker network create financial-app
+
+[LIST NETWORKS]
+  docker network ls
+    - Shows all available networks
+    - Default networks: bridge, host, none
+    - Shows custom created networks
+
+[VIEW NETWORK DETAILS]
+  docker network inspect network-name
+    - Shows network configuration and connected containers
+    - Displays container IP addresses, gateway, etc.
+    - Example: docker network inspect financial-app
+
+[CONNECT CONTAINER TO NETWORK]
+  docker run --network network-name image-name
+    - Launch container connected to specific network
+    - Container gets network-specific IP address
+    
+  docker network connect network-name container-name
+    - Add already running container to network
+    - Container must be running for this to work
+
+[DISCONNECT CONTAINER FROM NETWORK]
+  docker network disconnect network-name container-name
+    - Remove container from specific network
+    - Container stops responding to that network's containers
+
+═══════════════════════════════════════════════════════════════════════════════
+📚 DOCKER NETWORK TYPES
+═══════════════════════════════════════════════════════════════════════════════
+
+DEFAULT BRIDGE:
+  - Auto-created when Docker starts
+  - Used when no --network flag specified
+  - Containers communicate by IP only (no DNS by name)
+  - Limitation: Cannot use container names as hostnames
+  ✗ Not recommended for multi-container apps
+  
+  Usage:
+    docker run image-name    # Auto uses default bridge
+
+CUSTOM BRIDGE:
+  - User-created bridge networks
+  - Supports DNS-based service discovery by container name
+  - Isolated and secure
+  ✓ Recommended for multi-container applications
+  - Creation: docker network create --driver bridge mynet
+
+HOST:
+  - Container uses host's network directly
+  - No isolation, container sees host network
+  - Performance: Fastest (no translation)
+  - Use: docker run --network host image-name
+
+NULL / NONE:
+  - Container has NO network connectivity
+  - Completely isolated from all networks
+  - No external communication possible
+  - Use cases: Testing, debugging, sandboxing
+  - Use: docker run --network none image-name
+
+═══════════════════════════════════════════════════════════════════════════════
+💡 REAL-WORLD EXAMPLE: Multi-Container Application
+═══════════════════════════════════════════════════════════════════════════════
+
+SCENARIO: Running financial-app with Database, Backend API, and Frontend
+
+STEP 1: Create network
+  docker network create financial-app
+
+STEP 2: Start database
+  docker run -d \
+    --name db \
+    --network financial-app \
+    -e MYSQL_ROOT_PASSWORD=secret \
+    mysql:8.0
+
+STEP 3: Start backend API
+  docker run -d \
+    --name api \
+    --network financial-app \
+    -p 8080:3000 \
+    backend:1.0
+
+STEP 4: Start frontend
+  docker run -d \
+    --name web \
+    --network financial-app \
+    -p 80:80 \
+    frontend:1.0
+
+COMMUNICATION:
+  - Frontend (web) connects to Backend (api) using: http://api:3000
+  - Backend (api) connects to Database (db) using: mysql://db:3306
+  - All containers on "financial-app" network
+  - Containers isolated from containers on other networks
+
+ACCESSING FROM HOST:
+  - Frontend: http://localhost:80
+  - Backend API: http://localhost:8080
+  - Database: NOT accessible (no port mapping, intentional)
+
+═══════════════════════════════════════════════════════════════════════════════
+⚠️  KEY POINTS ABOUT DOCKER NETWORKS
+═══════════════════════════════════════════════════════════════════════════════
+
+CONTAINER NAMES AS HOSTNAMES:
+  ✓ Containers on same network can reach each other using names
+  ✓ Docker DNS resolves container names to IP addresses
+  ✓ Example: ping db (works when on same network)
+
+AUTOMATIC SERVICE DISCOVERY:
+  ✓ No need to hardcode IP addresses
+  ✓ Container names resolve automatically
+  ✓ Dynamic: Even if container restarts with new IP, name stays same
+
+PORT BINDING vs NETWORK:
+  ✓ Port binding (-p): Access from HOST machine
+  ✓ Network: Access between CONTAINERS
+  ✓ Both can be used together
+
+NETWORK ISOLATION:
+  ✓ Container on network-A cannot reach container on network-B
+  ✓ Provides security boundaries
+  ✓ Can connect one container to multiple networks
+
+MULTIPLE NETWORKS:
+  - One container can be connected to multiple networks
+  - Each network connection gets separate IP address
+  - Example: docker network connect network-2 container-name
+
+═══════════════════════════════════════════════════════════════════════════════
+✅ DETACHED MODE (-d) AND PORT BINDING
+═══════════════════════════════════════════════════════════════════════════════
+
+DETACHED MODE:
+  docker run -d image-name
+    - Run container in background (detached mode)
+    - Does NOT show logs in terminal
+    - Terminal remains free for other commands
+    - Returns Container ID
+
+EXAMPLE: Multi-Container MongoDB Application
+  
+  # Start MongoDB
+  docker run -d -p27017:27017 \
+    --name mongo \
+    --network mongo-network \
+    -e MONGO_INITDB_ROOT_USERNAME=admin \
+    -e MONGO_INITDB_ROOT_PASSWORD=qwerty \
+    mongo
+  
+  # Start Mongo Express (UI for MongoDB)
+  docker run -d -p8081:8081 \
+    --name mongo-express \
+    --network mongo-network \
+    -e ME_CONFIG_MONGODB_ADMINUSERNAME=admin \
+    -e ME_CONFIG_MONGODB_ADMINPASSWORD=qwerty \
+    -e ME_CONFIG_MONGODB_URL="mongodb://admin:qwerty@mongo:27017" \
+    mongo-express
+
+COMPLETE WORKFLOW:
+  ✓ Both containers on same "mongo-network" network
+  ✓ Mongo Express connects to MongoDB using hostname "mongo"
+  ✓ When you create/update user details in Mongo Express, connection is established to mongo container
+  ✓ Both can interact with each other being isolated on docker network
+  ✓ Access Mongo Express at http://localhost:8081 
+
+═══════════════════════════════════════════════════════════════════════════════
+🐳 DOCKER COMPOSE (Multi-Container Orchestration)
+═══════════════════════════════════════════════════════════════════════════════
+
+WHAT IS DOCKER COMPOSE?
+  - Tool for defining and running multi-container Docker applications
+  - Uses YAML file (docker-compose.yml) to define services
+  - One command runs all containers in proper order
+  - Replaces long docker run commands
+
+KEY FEATURES:
+  ✓ Automatic network creation (no need to manually create network)
+  ✓ Service discovery by service name
+  ✓ Environment variable management
+  ✓ Volume management
+  ✓ Easy scaling and coordination
+
+DEFAULT BEHAVIOR:
+  - Automatically creates a bridge network for all services
+  - All containers can communicate using service names as hostnames
+  - No manual network creation needed
+
+BASIC DOCKER-COMPOSE.YML:
+  version: '3.8'
+  services:
+    mongodb:
+      image: mongo:latest
+      environment:
+        MONGO_INITDB_ROOT_USERNAME: admin
+        MONGO_INITDB_ROOT_PASSWORD: qwerty
+      ports:
+        - "27017:27017"
+    
+    mongo-express:
+      image: mongo-express:latest
+      environment:
+        ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+        ME_CONFIG_MONGODB_ADMINPASSWORD: qwerty
+        ME_CONFIG_MONGODB_URL: "mongodb://admin:qwerty@mongodb:27017"
+      ports:
+        - "8081:8081"
+      depends_on:
+        - mongodb
+
+COMMANDS:
+  docker-compose up      → Start all services in foreground
+  docker-compose up -d   → Start all services in background
+  docker-compose down    → Stop and remove all containers
+  docker-compose ps      → Show running services
+ 
+
+═══════════════════════════════════════════════════════════════════════════════
+📦 DOCKERIZING YOUR APPLICATION (Creating Custom Images)
+═══════════════════════════════════════════════════════════════════════════════
+
+CONCEPT:
+  - Package your application with all dependencies into a Docker image
+  - Uses layered approach: Base image → Dependencies → Application code
+  - Benefits: Portability, consistency, easy deployment
+
+LAYER-BASED APPROACH:
+  Base Image (node:18-alpine)
+     ↓ (Layer 1)
+  Install Dependencies (npm install)
+     ↓ (Layer 2)
+  Copy Application Code
+     ↓ (Layer 3)
+  Expose Port & Set CMD
+     ↓ (Layer 4)
+  Final Image
+
+DOCKERFILE STRUCTURE:
+  FROM node:18-alpine           # Base image (must be first)
+  WORKDIR /app                   # Set working directory
+  COPY package*.json ./          # Copy dependency files
+  RUN npm install                # Install dependencies (Layer)
+  COPY . .                       # Copy application code (Layer)
+  EXPOSE 3000                    # Document port
+  CMD ["npm", "start"]          # Default command
+
+BUILDING:
+  docker build -t myapp:1.0 .
+    - Creates image with all layers
+    - Layers are cached for faster rebuilds
+    - Changes to application code create new layer only
+
+═══════════════════════════════════════════════════════════════════════════════
+💾 DOCKER VOLUMES (Data Persistence)
+═══════════════════════════════════════════════════════════════════════════════
+
+WHY VOLUMES?
+  - Container data is deleted when container is removed
+  - Applications need persistent data (databases, files, logs)
+  - Volumes allow data to survive container lifecycle
+
+HOW VOLUMES WORK:
+  1. Volume exists on host machine's filesystem (Docker-managed)
+  2. Container mounts volume at specified path
+  3. Data written in container goes to volume
+  4. Data persists even after container is deleted
+  5. Can restart container and access same data
+
+VOLUME STORAGE LOCATION:
+  Windows:  C:\ProgramData\Docker\volumes\volume-name
+  Linux:    /var/lib/docker/volumes/volume-name
+  Mac:      /var/lib/docker/volumes/volume-name
+
+═══════════════════════════════════════════════════════════════════════════════
+📌 THREE TYPES OF VOLUMES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. NAMED VOLUMES (Docker-managed)
+   docker volume create my-volume
+   docker run -v my-volume:/app/data image-name
+   
+   ✓ Managed by Docker
+   ✓ Stored in Docker's default directory
+   ✓ Easy to share between containers
+   ✓ Persists independently from container
+
+2. BIND MOUNTS (Host-managed)
+   docker run -v /host/path:/container/path image-name
+   docker run -v C:\MyData:/app/data image-name  (Windows)
+   
+   ✓ Direct path on host machine
+   ✓ Full control over location
+   ✓ Easy for development (edit files locally)
+   ✗ Not portable across machines
+
+3. ANONYMOUS VOLUMES
+   docker run -v /app/data image-name
+   
+   ✓ Created automatically
+   ✓ Docker-managed but unnamed
+   ✓ Deleted when container removed
+   ✗ Hard to reuse
+   ✗ Creates clutter
+
+═══════════════════════════════════════════════════════════════════════════════
+🛠️  VOLUME COMMANDS
+═══════════════════════════════════════════════════════════════════════════════
+
+[CREATE & LIST]
+  docker volume create vol-name
+    - Creates new named volume
+  
+  docker volume ls
+    - Lists all volumes on system
+    - Shows volume name, driver, mount point
+  
+  docker volume inspect vol-name
+    - Shows detailed volume information
+    - Location on host filesystem
+
+[CLEANUP]
+  docker volume rm vol-name
+    - Delete specific volume
+    - Volume must not be in use by any container
+  
+  docker volume prune
+    - Remove all unused volumes (dangling)
+    - Removes anonymous volumes no longer attached to containers
+    - ⚠️  WARNING: Cannot undo this operation
+    - Add --filter "label!=keep" for more control
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 VOLUME USAGE EXAMPLES
+═══════════════════════════════════════════════════════════════════════════════
+
+DATABASE WITH NAMED VOLUME:
+  docker volume create db-data
+  docker run -d \
+    --name mysql-db \
+    -v db-data:/var/lib/mysql \
+    -e MYSQL_ROOT_PASSWORD=secret \
+    mysql:8.0
+  
+  # Data persists even if container is deleted
+  docker rm mysql-db
+  docker run -d --name mysql-db -v db-data:/var/lib/mysql mysql:8.0
+  # Same data is restored!
+
+DEVELOPMENT WITH BIND MOUNT:
+  docker run -d \
+    --name node-app \
+    -v /home/user/myapp:/app \
+    -p 3000:3000 \
+    node:18
+  
+  # Edit files on host, changes appear in container instantly
+
+MULTIPLE VOLUMES:
+  docker run -d \
+    --name postgres \
+    -v pgdata:/var/lib/postgresql/data \
+    -v config:/etc/postgresql \
+    postgres:15
+
+═══════════════════════════════════════════════════════════════════════════════
+🚀 DOCKER DRIVERS (Storage & Networking Drivers)
+═══════════════════════════════════════════════════════════════════════════════
+
+WHAT IS A DOCKER DRIVER?
+  - Plugin architecture that extends Docker functionality
+  - Handlers for specific operations (storage, networking, logging, etc.)
+  - Different drivers for different use cases
+  - Can be replaced based on requirements
+
+TYPES OF DRIVERS:
+  1. Storage Driver (Volume Driver)
+     - Manages how data is stored and accessed
+     - Controls volume backend storage
+  
+  2. Network Driver
+     - Manages container networking
+     - Defines how containers communicate
+  
+  3. Logging Driver
+     - Handles container log output
+     - Can send logs to different destinations
+  
+  4. Plugin Driver
+     - Custom drivers for specialized needs
+
+═══════════════════════════════════════════════════════════════════════════════
+💾 STORAGE DRIVERS (Volume Drivers)
+═══════════════════════════════════════════════════════════════════════════════
+
+COMMON STORAGE DRIVERS:
+
+1. LOCAL (Default)
+   - Stores data on host machine's filesystem
+   - Simple and fast for single-host setups
+   - Data location: /var/lib/docker/volumes/
+   - Best for: Development, single-machine deployments
+   - Limitations: No cluster support
+
+2. NFS (Network File System)
+   docker volume create -d nfs --opt share=nfs-share myvolume
+   - Stores data on remote NFS server
+   - Accessed over network
+   - Multiple containers can share same NFS volume
+   - Best for: Multi-host setups, microservices
+   - Useful in: Kubernetes, Docker Swarm
+
+3. AWS S3
+   - Amazon S3 bucket as storage backend
+   - Cloud-based persistent storage
+   - Requires AWS credentials
+   - Best for: AWS deployments, scalable cloud apps
+
+4. Flocker
+   - Container data volumes manager
+   - Moves volumes with containers across hosts
+   - Automatic failover
+   - Best for: High-availability clusters
+
+5. IPFS (Distributed)
+   - Decentralized storage
+   - Data replicated across network
+   - Content-addressed storage
+   - Best for: Decentralized applications
+
+HOW TO CHECK CURRENT STORAGE DRIVER:
+  docker info | grep -i \"Storage Driver\"
+  # Output: Storage Driver: overlay2 (or local, btrfs, etc.)
+
+═══════════════════════════════════════════════════════════════════════════════
+🌐 NETWORK DRIVERS
+═══════════════════════════════════════════════════════════════════════════════
+
+DEFAULT BRIDGE (Automatic)
+  - Created automatically when Docker starts
+  - Used when no network is specified
+  - All containers without --network flag connect to default bridge
+  - Containers can communicate by IP address only (no DNS by container name)
+  - Port mapping required for external access
+  
+  Usage:
+    docker run image-name    # Automatically uses default bridge
+    docker run image-name    # Another container on default bridge
+  
+  Limitation:
+    ✗ Cannot use container names for communication
+    ✗ Must use IP addresses (unstable - change on restart)
+    ✗ Not recommended for production multi-container apps
+
+CUSTOM BRIDGE
+  - User-created bridge networks
+  - Supports DNS-based service discovery (container names work as hostnames)
+  - Provides better isolation and control
+  - Recommended for multi-container applications
+  
+  Usage:
+    docker network create -d bridge my-network
+    docker run --network my-network image-name
+  
+  Advantages over default bridge:
+    ✓ Container names resolve to IPs automatically
+    ✓ Better security and isolation
+    ✓ Fine-grained control over network
+    ✓ Recommended for production
+
+HOST
+  - Container uses host's network stack directly
+  - No isolation or network namespacing
+  - High performance (no overhead)
+  - Container ports = Host ports (no mapping)
+  - Limitation: Only works on Linux
+  
+  Usage:
+    docker run --network host image-name
+
+OVERLAY
+  - Multi-host networking (Swarm/Kubernetes)
+  - Containers on different hosts can communicate
+  - Encrypted communication between hosts
+  - Requires Docker Swarm or similar orchestration
+  - Best for: Production clusters, microservices
+  
+  Usage:
+    docker network create -d overlay multi-host-net
+
+MACVLAN
+  - Container gets its own MAC address
+  - Appears as physical device on network
+  - Direct access to physical network
+  - Each container looks like separate physical machine
+  - Best for: Legacy applications, complex network setups
+  
+  Usage:
+    docker network create -d macvlan \\
+      --subnet=192.168.1.0/24 \\
+      --gateway=192.168.1.1 \\
+      my-macvlan
+
+NULL / NONE DRIVER
+  - Container has NO network connectivity
+  - Completely isolated from all networks and external world
+  - No network interface except loopback (localhost)
+  - Cannot communicate with other containers or host
+  - Use cases: Testing, debugging, security sandboxing
+  
+  Usage:
+    docker run --network none image-name
+  
+  Example:
+    docker run --network none ubuntu sleep 100
+    # Container runs but cannot access anything or anyone
+
+HOW TO CHECK NETWORK DRIVERS:
+  docker network ls
+    # Shows all networks and their drivers
+
+═══════════════════════════════════════════════════════════════════════════════
+📝 DRIVER USE CASES & COMPARISON
+═══════════════════════════════════════════════════════════════════════════════
+
+DEVELOPMENT ENVIRONMENT:
+  ✓ Storage Driver: LOCAL
+  ✓ Network Driver: BRIDGE
+  ✓ Reason: Simple, fast, requires no setup
+
+SINGLE PRODUCTION SERVER:
+  ✓ Storage Driver: LOCAL (or NFS for backup)
+  ✓ Network Driver: BRIDGE
+  ✓ Reason: Adequate for single-host, reliable
+
+MICROSERVICES CLUSTER (Docker Swarm/Kubernetes):
+  ✓ Storage Driver: NFS / Cloud Storage
+  ✓ Network Driver: OVERLAY
+  ✓ Reason: Multi-host support, container mobility
+
+AWS/AZURE CLOUD:
+  ✓ Storage Driver: Cloud-specific (S3, Azure Blob)
+  ✓ Network Driver: Depends on orchestrator
+  ✓ Reason: Native integration, scalability
+
+LEGACY APPLICATIONS (Requires physical IP):
+  ✓ Storage Driver: LOCAL or Cloud
+  ✓ Network Driver: MACVLAN
+  ✓ Reason: Direct network access like physical servers
+
+PERFORMANCE-CRITICAL (Low latency):
+  ✓ Storage Driver: LOCAL
+  ✓ Network Driver: HOST or OVERLAY
+  ✓ Reason: Minimal overhead
+
+═══════════════════════════════════════════════════════════════════════════════
+⚙️  CONFIGURING DRIVERS
+═══════════════════════════════════════════════════════════════════════════════
+
+DAEMON CONFIGURATION:
+  Edit: /etc/docker/daemon.json (Linux) or Docker Desktop settings
+  
+  Example:
+    {
+      \"storage-driver\": \"overlay2\",
+      \"storage-opts\": [\
+        \"overlay2.override_kernel_check=true\"
+      ]
+    }
+
+VOLUME WITH SPECIFIC DRIVER:
+  docker volume create -d nfs \\
+    --opt share=192.168.1.100:/export/vol \\
+    my-nfs-volume
+
+NETWORK WITH SPECIFIC DRIVER:
+  docker network create -d overlay --attachable my-overlay
+
+═══════════════════════════════════════════════════════════════════════════════
+📊 COMMON DRIVER COMBINATIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+COMBO 1: Single-Server Development
+  Storage: LOCAL
+  Network: BRIDGE
+  Why: Simple, zero setup, perfect for learning
+
+COMBO 2: Production Server
+  Storage: LOCAL + NFS backup
+  Network: BRIDGE
+  Why: Reliable, simple to manage, good performance
+
+COMBO 3: Container Orchestration (Kubernetes)
+  Storage: NFS / Cloud Storage
+  Network: OVERLAY
+  Why: Supports multi-node deployments, service discovery
+
+COMBO 4: Enterprise (Swarm Mode)
+  Storage: NFS with replication
+  Network: OVERLAY
+  Why: High availability, automatic failover
+
+COMBO 5: Cloud-Native
+  Storage: AWS S3 / Azure Blob
+  Network: Depends on cloud provider
+  Why: Scalability, managed services, cost-effective
+
+═══════════════════════════════════════════════════════════════════════════════
+
+KEY TAKEAWAY:
+  - Most developers use LOCAL storage + BRIDGE networking by default
+  - Different needs require different drivers
+  - Understanding drivers helps optimize performance and scalability
+  - Production systems need careful driver selection based on requirements

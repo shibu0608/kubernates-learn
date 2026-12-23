@@ -1,0 +1,31 @@
+services: # Define the containers that make up this application.
+  app: # Run the Node.js API.
+    build: . # Build its image using the Dockerfile in this folder.
+    ports:
+      - "3000:3000" # Map host port 3000 to the API's container port 3000.
+    volumes:
+      - .:/app # Mount this folder for development and live source edits.
+      - /app/node_modules # Keep image-installed dependencies available under that mount.
+    depends_on:
+      mongo-db:
+        condition: service_healthy # Start the API after MongoDB passes its health check.
+    environment:
+      MONGO_URL: "mongodb://admin:secret@mongo-db:27017/mydb?authSource=admin" # Connect using the MongoDB service name and admin auth database.
+
+  mongo-db: # Run the MongoDB database.
+    image: mongo:7 # Use a fixed major version rather than the changing latest tag.
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin # Create a local-practice database admin user.
+      MONGO_INITDB_ROOT_PASSWORD: secret # Use only for local practice; don't store real secrets here.
+    ports:
+      - "27017:27017" # Expose MongoDB to the host; the API uses the internal network instead.
+    volumes:
+      - mongo-data:/data/db # Persist database files when the container is replaced.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"] # Check that MongoDB responds.
+      interval: 5s # Run the check every five seconds.
+      timeout: 3s # Mark a check failed if it takes longer than three seconds.
+      retries: 10 # Mark MongoDB unhealthy after ten failed checks.
+
+volumes:
+  mongo-data: # Let Docker manage persistent MongoDB storage.

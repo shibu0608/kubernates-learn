@@ -1,0 +1,86 @@
+to deploy an application and test it locally then minikube is used
+creates vitual box  on your laptop
+node runs in that box
+it is a 1 node kubernates cluster for testing purposes
+
+api server that is a part of master process is the way to interact with cluster
+we can connect it through  ui, api or cli(kubectl).
+
+kubectl
+CLI used to talk to the Kubernetes API server (works with Minikube, EKS, GKE, etc.)
+
+
+so according to the coomands we run on api server through kubectl,node processes icide minkube works as per that for eg. creating pods,deleting it aand creating services.
+kubectl sends commands to the API server of whichever cluster your current context points to, whether that is a local Minikube cluster or a cloud cluster such as EKS, GKE, or AKS.
+minikube has kubectl as dependency.
+
+we need a virtualisation tool to run the minikube.
+first cmd
+minikube start --vm-driver=hyperkit(the virtualisation box)
+minikube status
+kubectl  dependency and dokcer will also be installed in it .
+
+kubectl get pods-to check the no. of pods
+
+minkube cli is just for starting nd ending the cluster , the work that we want to do inside the cluster is done through kubectl cli.
+
+pod is the smallest unit but we are creatinf deployment i.e. an abstraction layer over pods
+
+Basic kubectl commands
+
+kubectl get pods                      list pods
+kubectl get services                    to check service
+kubectl create deployment nginx-depl --image=nginx creates a deploymnet of nginx
+KUBECTL GET POD -O WIDE                 TO DESCRIBE THE POD DETAILS
+kubectl get nodes                     list nodes
+kubectl describe pod <name>           show details and events of a pod
+kubectl apply -f file.yaml            create or update resources from a manifest
+kubectl logs <pod>                    show container logs
+kubectl exec -it <pod> -- sh          open a shell inside a pod
+kubectl delete -f file.yaml           delete resources from a manifest
+kubectl config current-context        show the cluster kubectl is pointing to
+kubectl logs pod_name                   to check the logs
+kubectl describe pod pod_name
+kubectl exec-it pod_name -we can use  the terminal(cli) of that container
+kubectl delete deployment name-to delete the deployment
+kubectl apply -f config.yaml -t make the configurations that we need whule creating deployment
+touch config.yaml
+
+k8 knows when to create or update deployment
+
+Deployment (what you create): declares "run 3 copies of nginx."
+ReplicaSet (created automatically): makes sure the right number of pods exist.
+Pods (created automatically): run the containers.
+Nodes (already exist): the machines the scheduler places pods onto.
+
+A Deployment is a blueprint that says which image to run, how many copies (replicas) to keep, and how to update them. Kubernetes uses it to create and maintain the pods that run that image. 
+between deployment and pod ther eis one more layer named replicaset-manages the counto f replicas of pod
+so when we chnges anything in deployment kubernates will automatically manager the below layers acc to that
+kubectl edit deployment -if we edit it automatically cancells and creates a new replicaset
+
+Services (exposing pods)
+
+A Service gives pods a stable address. It finds pods by label through `selector`.
+The `type` field is separate from `selector` and sits under `spec`.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-svc
+spec:
+  type: LoadBalancer      # omit this line, or use ClusterIP, for internal-only access
+  selector:
+    app: nginx            # matches pod labels
+  ports:
+    - port: 80            # Service port
+      targetPort: 80      # container port
+
+Service types
+ClusterIP (default): reachable only inside the cluster.
+NodePort: exposes the service on a port on each node (30000-32767).
+LoadBalancer: asks the cloud provider for an external IP. Builds on NodePort and ClusterIP.
+
+On minikube, a LoadBalancer service shows EXTERNAL-IP <pending> because there is no cloud load balancer.
+minikube tunnel                       run in a separate terminal to assign an external IP
+minikube service nginx-svc            open the service in the browser
+

@@ -1,0 +1,137 @@
+to find the files that are been cahnged in last 1 day 
+find . -name *.log-mtime -1(modification time )
+
+it automates the repetitive tasks
+we can execute by ./file_name
+shell file is extension is .sh, it's not required to runt he file in linux or shell just added to be differ for the human understanding.
+
+A shebang (#!/bin/bash at the very first line of a script) tells the OS which interpreter to use to run the script. When you execute the file directly (./script.sh), the kernel reads that first line and hands the rest of the file to /bin/bash to interpret — without it, the OS wouldn't know if it's a bash script, python script, etc.
+#!/bin/bash
+
+variables-  
+
+greet() {
+  echo "Hello $1"
+}
+greet Shubham//function and argyument
+
+arr=("one" "two" "three")
+
+echo "${arr[@]}"
+
+
+BASH SCRIPTING BASICS
+=====================
+
+1. Variables
+------------
+name="Shubham"
+log_file="application.log"
+echo "$name"
+echo "$log_file"
+
+Do not put spaces around the equals sign. Quote variables when using them.
+
+2. Command substitution
+-----------------------
+today=$(date)
+file_count=$(find . -type f | wc -l)
+echo "$today"
+echo "$file_count"
+
+3. Script arguments
+-------------------
+echo "Script name: $0"
+echo "First argument: $1"
+echo "All arguments: $@"
+echo "Argument count: $#"
+
+Run with:
+bash script.sh Shubham Linux
+
+4. Conditions
+------------
+if [ -f "$log_file" ]; then
+  echo "File exists"
+else
+  echo "File does not exist"
+fi
+
+Common tests:
+-f file       regular file
+-d directory  directory
+-e path       path exists
+-z value      value is empty
+-n value      value is not empty
+
+5. Loops
+--------
+for file in *.log; do
+  echo "$file"
+done
+
+count=1
+while [ "$count" -le 3 ]; do
+  echo "$count"
+  count=$((count + 1))
+done
+
+6. Functions
+------------
+greet() {
+  if [ -z "$1" ]; then
+    echo "Name is required"
+    return 1
+  fi
+  echo "Hello $1"
+}
+
+greet "Shubham"
+
+7. Arrays
+---------
+logs=("application.log" "system.log")
+echo "${logs[0]}"
+echo "${logs[@]}"
+
+for log in "${logs[@]}"; do
+  echo "Checking $log"
+done
+
+"${logs[@]}" means all array elements, with each element kept separate.
+
+8. Text processing
+------------------
+grep "ERROR" application.log
+grep -i "error" application.log
+grep -n "ERROR" application.log
+grep -c "ERROR" application.log
+grep -E "ERROR|FATAL|CRITICAL" application.log
+
+Useful commands:
+cut   extract columns
+sort  sort lines
+uniq  remove adjacent duplicate lines
+wc    count lines, words, or characters
+sed   transform or replace text
+awk   process columns and structured text
+
+9. Pipes and redirection
+------------------------
+grep "ERROR" application.log | wc -l
+command > output.txt
+command >> output.txt
+command 2> errors.txt
+command > output.txt 2>&1
+
+10. Exit codes and safety
+-------------------------
+0 means success. A non-zero value means failure.
+
+if grep -q "ERROR" application.log; then
+  echo "Errors found"
+else
+  echo "No errors found"
+fi
+
+set -euo pipefail

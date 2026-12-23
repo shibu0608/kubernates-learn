@@ -1,0 +1,49 @@
+--worker nodes
+
+Each node has multiple pods in it
+3 processed always to be installed on every  node
+1.container runtime(for eg docker)
+2.kubelet-It Watches for Pods assigned to its node and makes sure their containers are running 
+Reports Pod and node status back to the control plane.
+Yes. Kubelet sits between the control plane and the containers on its node:
+
+Control plane (API server): kubelet watches for Pods assigned to its node and reports Pod and node status back.
+Container runtime (via CRI): kubelet asks the runtime to pull images, start, stop, and restart containers.
+CRI stands for Container Runtime Interface. It is a gRPC API that defines how kubelet talks to a container runtime. 
+3.kube-proxy-kube-proxy is a networking agent that runs on every node. It watches Services and their backing Pods through the API server, then programs the node's packet rules (iptables, IPVS, or nftables) so that traffic sent to a Service's virtual IP is forwarded to one of the healthy Pods behind it.
+If several database Pods back the Service, kube-proxy spreads requests across them.
+
+worker nodes do the actual work 
+
+kubelet is the primary agent that runs on every node in a Kubernetes cluster
+
+That's a good analogy for the node. Kubelet acts as the local manager: it takes instructions from the control plane and makes sure the work is happening. The runtime is the worker that does it. It's not a manager of the whole cluster, though. The control plane and scheduler decide what runs where, and kubelet carries out those decisions on its own node.
+
+A Pod is first created as an object in the API server (stored in etcd), not on a node. At that point it has no node assigned, so its status is Pending.
+
+--master nodes or control plane
+
+4 processed runs on every master node
+These 4 processes control the cluster state and worker nodes
+1.API server(kube-apiserver)-The API server authenticates the request, checks authorization (RBAC), runs admission controllers, validates the object, and stores it in etcd.
+It's the central hub that stores the cluster's desired state and current status, and every component reads and writes through it.
+Yes. When you run kubectl apply or kubectl run, the request goes to the API server, which:
+
+Authenticates and authorizes it.
+Validates the Pod object and runs admission controllers.
+Stores the Pod in etcd with no node assigned.
+Then the scheduler picks a node and assigns the Pod, and the kubelet on that node starts its containers through the runtime.
+2.Scheduler-it decides the node which pod needs to be sent , it smartly decises which has the least cpu utliation and chooses according tot hat , It records the chosen node in the Pod's spec.nodeName. but the one that actually starts or schedules that pod inside the cotnainer is kubelet who connect  runtime through cri
+3controller manager-it detects the cluster state such as compare the desired state with the actual state 
+The controller manager doesn't send requests to the scheduler. It writes to the API server, for example by creating a replacement Pod with no node assigned. The scheduler watches the API server for unscheduled Pods and assigns them to nodes. The components coordinate only through the API server.
+4etcd- it is cluster brain
+cluster changes get stored  in key value store
+ it stores the all the state info
+ app data is not stored there
+
+ api server is load balanced and etcd created distribution storage across all master nodes
+ Controller detectes cluster sate change so when pod crashed it amkes a requst for scheudler to reschules the dead pod anf the scheduler chhooses a node that lease optmisized and then requests ther corresponding kubelete to restart the cotnainer througg runtime.
+ to add  master/node server
+ 1.get new bare server
+2.install at master node server.
+3add it to cluster
